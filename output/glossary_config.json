@@ -1,0 +1,18 @@
+{
+  "gsheet_url": "https://docs.google.com/spreadsheets/d/1dCINQLx84y3-klvbXaOYmbL7LunrrUAOqt2ycPCIzNQ/edit?usp=sharing",
+  "gsheet_worksheet": "Sheet1",
+  "excel_path": "docs/glossary.xlsx",
+  "credentials_path": "docs/gsheet_credentials.json",
+  "source_lang": "ko",
+  "target_langs": [
+    "ja",
+    "en",
+    "zh"
+  ],
+  "column_mapping": {
+    "source": "KO",
+    "ko": "KO",
+    "en": "EN",
+    "zh": "CT"
+  }
+}

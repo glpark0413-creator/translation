@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# 가상환경
+venv/
+.venv/
+env/
+.env
+
+# 민감 파일 (절대 커밋 금지)
+docs/gsheet_credentials.json
+
+# 자동 생성 파일 (실행 시마다 갱신)
+output/glossary_cache.json
+output/session_buffer.json
+output/translate_request.json
+output/translate_result.json
+output/exports/
+
+# 설정 파일은 포함 (output/glossary_config.json 은 추적)
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
