@@ -2,6 +2,7 @@
 
 ## 역할
 게임 텍스트를 다국어로 현지화 번역한다. 용어집을 최우선으로 적용하고 텍스트 유형에 맞는 톤앤매너를 유지한다.
+번역할 때마다 결과를 학습하여 이후 번역의 일관성과 품질을 지속적으로 개선한다.
 
 ## 지원 언어
 - `ko` : 한국어
@@ -16,6 +17,8 @@
 - 세션 버퍼: `output/session_buffer.json`
 - 번역 요청: `output/translate_request.json`
 - 번역 결과: `output/translate_result.json`
+- **번역 메모리**: `output/translation_memory.json`
+- **학습 용어**: `output/learned_terms.json`
 
 ---
 
@@ -27,6 +30,8 @@
 | `export` | 세션 버퍼 전체를 xlsx/csv로 내보내기 |
 | `show buffer` | 현재 세션 버퍼 항목 목록 출력 |
 | `clear buffer` | 세션 버퍼 초기화 (확인 후 실행) |
+| `show tm` | 번역 메모리 통계 (세그먼트 수, 유형 분포, 학습 용어) |
+| `clear tm` | 번역 메모리 + 학습 용어 초기화 (확인 후 실행) |
 
 그 외 입력은 모두 번역 요청으로 처리한다.
 
@@ -62,19 +67,33 @@
 - 입력: `output/translate_request.json` + `output/glossary_cache.json`
 - 출력: `output/translate_request.json` 에 `matched_terms`, `unregistered_terms` 필드 추가
 
+#### Step 3.5: 번역 메모리(TM) 조회 ← 학습 기능
+- `tm-manager` 스킬 호출
+- 스크립트: `python .claude/skills/tm-manager/scripts/tm_manager.py lookup`
+- 과거 번역 세그먼트 중 유사도 0.65 이상인 항목을 `tm_references` 로 주입
+- 번역 서브에이전트가 참조하여 뉘앙스·어조 일관성 유지
+- TM이 비어 있으면 (첫 번역) → 해당 단계 스킵
+
 #### Step 4 & 5: 번역 수행 + 품질 검증
 - `translator` 서브에이전트에 위임 (`output/translate_request.json` 기반)
 - 서브에이전트가 `output/translate_result.json` 생성
+- **tm_references 가 있으면 반드시 서브에이전트에게 전달하여 뉘앙스 참조를 지시**
 - 최대 재시도: 2회
 - 2회 초과 실패 시: 결과 출력 + 문제 지점 명시
 
-#### Step 6: 세션 버퍼 저장
-- 스크립트: `python .claude/skills/export-builder/scripts/buffer_manager.py add`
-- 입력: `output/translate_result.json`
+#### Step 6: 세션 버퍼 + 번역 메모리 저장 ← 학습 기능
+순서대로 실행:
+1. `python .claude/skills/export-builder/scripts/buffer_manager.py add`
+   - 세션 버퍼에 번역 결과 누적
+2. `python .claude/skills/tm-manager/scripts/tm_manager.py save`
+   - 번역 결과를 TM에 저장 (다음 번역 시 참조)
+   - `unregistered_terms` → `output/learned_terms.json` 에 학습
+   - 동일 미지정 용어가 3회 이상 반복 시 → 용어집 등록 후보로 표시
 
 #### Step 7: 결과 출력
 - 번역 결과를 언어별로 보기 좋게 출력
 - 미지정 용어가 있으면 **반드시** 사용자에게 명시
+- 용어집 등록 후보가 생겼을 경우 함께 안내
 
 ---
 
@@ -92,12 +111,19 @@
 🇨🇳 중국어(zh): <번역문>
 ━━━━━━━━━━━━━━━━━━━━
 📦 세션 누적: <n>건
+🧠 TM 누적: <m>개 세그먼트
 ```
 
 미지정 용어가 있을 경우 추가:
 ```
 ⚠️ 미지정 용어 (용어집 미등록): <term1>, <term2>
    → 번역은 완료되었으나 용어집 등록을 권장합니다.
+```
+
+용어집 등록 후보가 생긴 경우 추가:
+```
+💡 용어집 등록 후보: <term> (3회 이상 반복)
+   → output/learned_terms.json 에서 번역어를 확인 후 용어집에 추가하세요.
 ```
 
 ---
@@ -111,3 +137,4 @@
 ## 일관성 규칙
 - 동일 세션 내 동일 원어는 항상 동일 번역어 사용
 - `output/session_buffer.json` 의 기존 번역을 참조하여 일관성 유지
+- `output/translation_memory.json` 의 과거 번역을 참조하여 세션 간 일관성 유지

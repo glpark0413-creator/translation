@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "total_count": 1,
+  "segments": [
+    {
+      "id": 1,
+      "source_text": "벌써 여름? 6월 쿠폰으로 시원하게!\n\n더워지기 전에, 6월 쿠폰 먼저 챙기세요!",
+      "text_type": "system",
+      "translations": {
+        "ko": "벌써 여름? 6월 쿠폰으로 시원하게!\n\n더워지기 전에, 6월 쿠폰 먼저 챙기세요!",
+        "en": "Summer already? Cool off with June Coupons!\n\nGrab your June Coupons before the heat sets in!",
+        "zh": "夏天已來？用6月兌換券清涼一夏！\n\n天氣變熱前，先領取6月兌換券！"
+      },
+      "matched_terms": {
+        "쿠폰": {
+          "ko": "쿠폰",
+          "en": "Coupon",
+          "zh": "兌換券"
+        }
+      },
+      "unregistered_terms": [],
+      "timestamp": "2026-05-27T12:08:22.968142+09:00",
+      "usage_count": 1
+    }
+  ],
+  "updated_at": "2026-05-27T12:08:22.968142+09:00"
+}
